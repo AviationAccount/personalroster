@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Crew Situation · MXP</title>
+<style>
+:root{--bg:#eef1f6;--pn:#fff;--tx:#0d1a30;--mu:#5a6a83;--bd:#d6dde9;--ac:#0b2f7a;--ac2:#f2c41d;--ok:#13804a;--wn:#c77700;--dg:#c62f2f;--bar:#e3e8f1;--sh:0 1px 0 rgba(13,26,48,.04)}
+[data-theme=dark]{--bg:#070d18;--pn:#0f1829;--tx:#e6edf9;--mu:#8296b6;--bd:#1f2e49;--ac:#6ea5ff;--ac2:#f2c41d;--ok:#3ecf86;--wn:#f0a93a;--dg:#ff6b6b;--bar:#18243b;--sh:none}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 "Bahnschrift","Barlow Semi Condensed","DIN Alternate","Segoe UI",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.n{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--ac);color:#fff;border-bottom:4px solid var(--ac2)}
+[data-theme=dark] header{background:#0b1a36;color:var(--tx)}
+header h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.2px}
+header small{display:block;opacity:.8;font-weight:400;font-size:13px}
+.hr{display:flex;gap:8px;align-items:center}
+.clock{font-size:26px;font-weight:700;margin-right:6px}
+.btn{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--pn);color:var(--tx);border-radius:4px;padding:6px 11px}
+header .btn{background:transparent;color:inherit;border-color:rgba(255,255,255,.4)}
+.btn:hover{border-color:var(--ac2)}.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--ac2);outline-offset:1px}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 40px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.pn{background:var(--pn);border:1px solid var(--bd);border-radius:4px;padding:16px;box-shadow:var(--sh)}
+.pn h2{margin:0 0 10px;font-size:17px;font-weight:700}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--bd);border-radius:4px;overflow:hidden}
+@media(max-width:560px){.steps{grid-template-columns:repeat(2,1fr)}}
+.st{padding:10px 12px;border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);margin:0 -1px -1px 0}
+.st span{display:block;color:var(--mu);font-size:13px}
+.st b{font-size:30px;line-height:1.1}
+.st.rep{background:var(--ac);color:#fff}.st.rep span{color:#dbe6ff}
+.st.off{opacity:.55}
+.tl{position:relative;height:58px;margin:16px 4px 6px;background:var(--bar);border-radius:3px}
+.tl .blk{position:absolute;top:10px;height:38px;background:var(--ac);color:#fff;border-radius:2px;font-size:12px;padding:3px 5px;overflow:hidden;white-space:nowrap}
+.tl .mk{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ac2)}
+.tl .mk.w{background:var(--mu)}
+.tl .now{position:absolute;top:-10px;bottom:-10px;width:2px;background:var(--dg)}
+.tl .now:after{content:"";position:absolute;top:-4px;left:-4px;width:10px;height:10px;border-radius:50%;background:var(--dg)}
+.ax{display:flex;justify-content:space-between;color:var(--mu);font-size:12px;margin:0 4px}
+.fl{border-top:1px solid var(--bd);padding:12px 0}
+.fl:first-of-type{border-top:0}
+.fh{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+.fn{font-weight:700;color:var(--ac);font-size:18px}
+.rt{font-size:22px;font-weight:700}.rt i{font-style:normal;color:var(--mu);margin:0 6px}
+.tm{font-size:18px;color:var(--mu)}
+.tag{font-size:12px;padding:1px 7px;border-radius:10px;border:1px solid var(--bd);color:var(--mu)}
+.fl.next .tag.s{background:var(--ac2);color:#1b1500;border-color:var(--ac2)}
+.fl.past{opacity:.55}
+.wx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+@media(max-width:560px){.wx{grid-template-columns:1fr}}
+.chip{border:1px solid var(--bd);border-left-width:4px;border-radius:3px;padding:6px 9px;font-size:13.5px;color:var(--mu)}
+.chip b{color:var(--tx);font-size:15px}
+.chip.wn{border-left-color:var(--wn)}.chip.dg{border-left-color:var(--dg)}.chip.ok{border-left-color:var(--ok)}
+.al{padding:8px 10px;border-radius:3px;margin-bottom:6px;border-left:4px solid var(--ok);background:var(--bar);font-size:14px}
+.al.wn{border-color:var(--wn)}.al.dg{border-color:var(--dg)}
+.mu{color:var(--mu);font-size:13.5px}
+.nw{padding:7px 0;border-top:1px solid var(--bd);font-size:14px}.nw:first-of-type{border-top:0}
+.nw a{color:var(--ac);text-decoration:none}.nw a:hover{text-decoration:underline}
+.lk a{display:inline-block;margin:3px 8px 3px 0;color:var(--ac);font-size:14px}
+.tm2 .row{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:14px}
+.tm2 .row b{font-size:16px}
+input.tx{width:100%;font:13px ui-monospace,Consolas,monospace;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:3px;padding:7px;margin-top:6px}
+textarea{width:100%;min-height:76px;font:13px ui-monospace,Consolas,monospace;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:3px;padding:8px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.em{padding:24px 8px;color:var(--mu);text-align:center}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--mu);font-size:12.5px}
+@media(prefers-reduced-motion:no-preference){.tl .blk,.tl .now{transition:left .4s}}
+
+:root{--cl:#a9b9d3}[data-theme=dark]{--cl:#7d93b3}
+.wi{width:36px;height:36px;flex:none}.cd{fill:var(--cl)}
+.hl{display:flex;align-items:center;gap:10px}.hp{width:30px;height:30px;color:var(--ac2);transform:rotate(45deg)}
+.clock small{font-size:11px;opacity:.75;margin:0 8px 0 2px;font-weight:400}
+.pn{animation:rise .5s ease both}
+.sbar{display:flex;gap:6px;align-items:stretch}.ds{display:flex;gap:6px;overflow-x:auto;flex:1;padding:2px;scrollbar-width:thin}
+.dc{flex:none;min-width:70px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);border-radius:4px;padding:6px 8px;text-align:center;font:inherit;cursor:pointer}
+.dc span{display:block;font-size:12px;color:var(--mu)}.dc b{font-size:20px;display:block;line-height:1.1}.dc i{font-style:normal;font-size:12px;color:var(--ac);display:flex;justify-content:center;align-items:center;gap:2px}
+.dc i svg{width:11px;height:11px;fill:currentColor}.dc.on{background:var(--ac);color:#fff;border-color:var(--ac)}.dc.on span,.dc.on i{color:#dbe6ff}.dc.td{border-bottom:3px solid var(--ac2)}
+.sbar>.btn{padding:6px 10px}
+.st span svg{width:15px;height:15px;vertical-align:-2px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.st small{display:block;color:var(--mu);font-size:12px}.st.rep small{color:#dbe6ff}
+.chip{display:flex;gap:8px;align-items:center}.cb{min-width:0}
+.wa{width:13px;height:13px;vertical-align:-2px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dr{width:11px;height:11px;vertical-align:-1px;fill:#4d8dff}
+.tl .nowp{position:absolute;top:-17px;width:20px;height:20px;margin-left:-10px;color:var(--dg);transform:rotate(90deg)}.tl .nowp svg{width:20px;height:20px;fill:currentColor}
+.fl.next .fn:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac2);margin-right:6px;animation:pulse 1.6s infinite}
+.rk{height:8px;background:var(--bar);border-radius:4px;overflow:hidden;margin:6px 0 2px}.rk i{display:block;height:100%;border-radius:4px;transition:width .8s}
+.fr{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--bd)}.fr:first-of-type{border-top:0}.fr>div{min-width:0}.sp{margin-left:auto;width:90px;height:26px;flex:none}
+.em svg.big{width:54px;height:54px;display:block;margin:0 auto 6px}.em .wi{width:54px;height:54px;display:block;margin:0 auto 6px}
+.row[data-day]{cursor:pointer}.row[data-day]:hover{color:var(--ac)}
+#bz{min-width:44px;font-weight:700}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(242,196,29,.7)}100%{box-shadow:0 0 0 9px rgba(242,196,29,0)}}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes spin{to{transform:rotate(360deg)}}@keyframes drift{from{transform:translateX(-2px)}to{transform:translateX(3px)}}
+ @keyframes fall{0%{transform:translateY(-3px);opacity:0}30%{opacity:1}100%{transform:translateY(7px);opacity:0}}
+ @keyframes flash{0%,55%,100%{opacity:.15}60%,70%{opacity:1}}@keyframes slide{from{transform:translateX(-3px)}to{transform:translateX(3px)}}
+ @keyframes float{0%,100%{transform:translateY(0) rotate(45deg)}50%{transform:translateY(-4px) rotate(45deg)}}
+ .sun{animation:spin 20s linear infinite}.cld{animation:drift 5s ease-in-out infinite alternate}.drp,.snw{animation:fall 1.1s linear infinite}.snw{animation-duration:2.4s}
+ .bolt{animation:flash 2.6s infinite}.fogb{animation:slide 4s ease-in-out infinite alternate}.d2{animation-delay:.35s}.d3{animation-delay:.7s}.hp{animation:float 3.5s ease-in-out infinite}
+}
+@media(prefers-reduced-motion:reduce){.pn,.hp{animation:none}}
+.rb{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:var(--bar);border-left:4px solid var(--ac2);border-radius:3px;padding:8px 10px;margin:0 0 10px}
+.rb svg{width:18px;height:18px;fill:none;stroke:var(--ac);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rb b{font-size:21px}
+.dc em{display:block;font-style:normal;font-size:11px;color:var(--mu)}.dc.on em{color:#dbe6ff}
+</style>
+</head>
+<body>
+<header>
+  <div class="hl"><svg class="hp" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><div><h1 id="ttl"></h1><small id="dt"></small></div></div>
+  <div class="hr"><span class="clock n" id="clk"></span><button class="btn" id="bz"></button><button class="btn" id="bl"></button><button class="btn" id="bt"></button></div>
+</header>
+<main>
+  <section class="pn" id="strip" style="grid-column:1/-1"></section>
+  <div class="col">
+    <section class="pn" id="today"></section>
+    <section class="pn" id="fcst"></section>
+  </div>
+  <div class="col">
+    <section class="pn tm2" id="tomorrow"></section>
+    <section class="pn tm2" id="upc"></section>
+    <section class="pn" id="alerts"></section>
+    <section class="pn" id="news"></section>
+    <section class="pn" id="imp"></section>
+  </div>
+</main>
+<footer id="ft"></footer>
+
+<script>
+const AP={};
+"MXP 45.63 8.72 Milano;BGY 45.67 9.70 Bergamo;LIN 45.45 9.28 Milano;VCE 45.51 12.35 Venezia;BLQ 44.53 11.29 Bologna;PSA 43.68 10.39 Pisa;FCO 41.80 12.25 Roma;CIA 41.80 12.59 Roma;NAP 40.89 14.29 Napoli;BRI 41.14 16.76 Bari;BDS 40.66 17.95 Brindisi;CTA 37.47 15.07 Catania;PMO 38.18 13.10 Palermo;TPS 37.91 12.49 Trapani;CAG 39.25 9.06 Cagliari;OLB 40.90 9.52 Olbia;AHO 40.63 8.29 Alghero;TRN 45.20 7.65 Torino;GOA 44.41 8.84 Genova;VRN 45.40 10.89 Verona;TSF 45.65 12.19 Treviso;TRS 45.83 13.47 Trieste;AOI 43.62 13.36 Ancona;PEG 43.10 12.51 Perugia;SUF 38.91 16.24 Lamezia Terme;REG 38.07 15.65 Reggio Calabria;STN 51.89 0.24 London;LGW 51.15 -0.19 London;LTN 51.87 -0.37 London;MAN 53.35 -2.27 Manchester;EDI 55.95 -3.37 Edinburgh;GLA 55.87 -4.43 Glasgow;BHX 52.45 -1.75 Birmingham;LPL 53.33 -2.85 Liverpool;BRS 51.38 -2.72 Bristol;EMA 52.83 -1.33 East Midlands;DUB 53.42 -6.27 Dublin;ORK 51.84 -8.49 Cork;SNN 52.70 -8.92 Shannon;BFS 54.66 -6.22 Belfast;BCN 41.30 2.08 Barcelona;MAD 40.47 -3.57 Madrid;VLC 39.49 -0.48 Valencia;SVQ 37.42 -5.89 Siviglia;AGP 36.67 -4.50 Malaga;PMI 39.55 2.74 Palma;IBZ 38.87 1.37 Ibiza;ALC 38.28 -0.56 Alicante;TFS 28.04 -16.57 Tenerife;ACE 28.95 -13.61 Lanzarote;LPA 27.93 -15.39 Gran Canaria;FUE 28.45 -13.86 Fuerteventura;LIS 38.77 -9.13 Lisbona;OPO 41.24 -8.68 Porto;FAO 37.02 -7.97 Faro;BRU 50.90 4.48 Bruxelles;CRL 50.46 4.45 Charleroi;EIN 51.45 5.37 Eindhoven;AMS 52.31 4.76 Amsterdam;BER 52.36 13.50 Berlino;FMM 47.99 10.24 Memmingen;NRN 51.60 6.14 Weeze;HHN 49.95 7.26 Hahn;VIE 48.11 16.57 Vienna;BTS 48.17 17.21 Bratislava;BUD 47.44 19.26 Budapest;PRG 50.10 14.26 Praga;WAW 52.17 20.97 Varsavia;KRK 50.08 19.78 Cracovia;ATH 37.94 23.94 Atene;SKG 40.52 22.97 Salonicco;CHQ 35.34 25.18 Chania;RHO 36.41 28.09 Rodi;CFU 39.60 19.91 Corfu;OTP 44.57 26.08 Bucarest;SOF 42.70 23.41 Sofia;MLA 35.86 14.48 Malta;RAK 31.61 -8.04 Marrakech;FEZ 33.93 -4.98 Fes;TNG 35.73 -5.92 Tangeri;SPU 43.54 16.30 Spalato;DBV 42.56 18.27 Dubrovnik;ZAG 45.74 16.07 Zagabria;TIA 41.41 19.72 Tirana;BEG 44.82 20.29 Belgrado;PFO 34.72 32.49 Pafo;LCA 34.88 33.62 Larnaca;AMM 31.72 35.99 Amman;BVA 49.45 2.11 Parigi;CDG 49.01 2.55 Parigi;MRS 43.44 5.22 Marsiglia;NCE 43.66 7.22 Nizza;CPH 55.62 12.65 Copenaghen;ARN 59.65 17.92 Stoccolma;NYO 58.79 16.91 Stoccolma;GOT 57.66 12.28 Goteborg;OSL 60.19 11.10 Oslo;HEL 60.32 24.96 Helsinki;RIX 56.92 23.97 Riga;VNO 54.63 25.29 Vilnius;TLL 59.41 24.83 Tallinn;SZG 47.79 13.00 Salisburgo;INN 47.26 11.34 Innsbruck;GVA 46.24 6.11 Ginevra;ZRH 47.46 8.55 Zurigo;BSL 47.59 7.53 Basilea;LJU 46.22 14.46 Lubiana".split(";").forEach(s=>{const a=s.split(" ");AP[a[0]]=[+a[1],+a[2],a.slice(3).join(" ")]});
+
+const TX={it:{
+ ttl:"Crew Situation · base MXP",today:"Oggi",tom:"Domani",wake:"Sveglia",rep:"Report",std:"Primo decollo",out:"Check-out",
+ nof:"Nessun volo in roster per oggi.",notom:"Nessun volo previsto.",dep:"Partenza",arr:"Arrivo",
+ al:"Allerte meteo",noal:"Nessuna allerta rilevata sugli orari dei voli di oggi.",news:"Eventi e notizie",nonews:"Nessuna notizia rilevante nelle ultime 48 ore.",
+ newsErr:"Notizie non disponibili al momento.",loading:"Caricamento…",links:"Ritardi e scioperi",linkNote:"Non esiste un'API pubblica gratuita affidabile per i ritardi: controlla in tempo reale",
+ risk:"Rischio ritardi meteo",low:"basso",mid:"medio",high:"alto",imp:"Roster",impHelp:"Carica qui il PDF o lo screenshot del roster (o il file txt): viene letto in automatico e, con il token GitHub impostato in Impostazioni online, salvato online per tutti i tuoi dispositivi.",
+ load:"Carica file",apply:"Applica",demo:"Dati demo",clear:"Svuota",paste:"JSON, ICS oppure righe: FR1234 MXP STN 2026-12-19 06:30 08:05",
+ src:"Fonti gratuite: Open-Meteo (previsioni meteo), Windy (carte), GDELT (notizie). Dati indicativi: non sostituiscono METAR/TAF/NOTAM e il briefing ufficiale.",
+ nxt:"prossimo",done:"fatto",nowl:"in corso",kt:"kt",vis:"vis",gust:"raffiche",wind:"vento",
+ a_gust:"Raffiche",a_vis:"Visibilità ridotta",a_ts:"Temporali",a_ice:"Precipitazioni ghiacciate",a_snow:"Neve",a_rain:"Pioggia intensa",nowx:"Meteo non disponibile",noap:"Aeroporto non in elenco",
+ loaded:"Roster caricato",wd:"Giorno",morning:"volo del mattino",d_OFF:"OFF",d_A:"Annual Leave",d_HSBY:"Standby da casa",d_x:"Servizio",upc:"Prossimi servizi",tzn:"Orari locali; tra parentesi UTC (Z).",fail:"Nessun volo riconosciuto. Inizio del testo ricevuto:",flt:"voli",a_x:"Allerta",repn:"45 min prima del primo decollo delle",nxd:"Giorno seguente",tmL:"Orari in ora locale (LT): ogni orario nel fuso dell'aeroporto indicato; sveglia, report e check-out in ora di Malpensa. Tocca LT per passare a Zulu.",tmZ:"Orari in Zulu (UTC). Tocca Z per passare all'ora locale (LT).",future:"giorno futuro",blk:"blocco",beyond:"Previsione non ancora disponibile per questa data (le fonti gratuite coprono 16 giorni): riapri la pagina più vicino al volo.",fc:"Previsioni meteo del giorno",fcn:"Finestra: dal report al check-out",newsNow:"Notizie e scioperi vengono cercati solo per oggi e domani.",todayb:"Oggi",nofc:"Nessun volo: niente da prevedere.",rain:"pioggia",setT:"Impostazioni online",ghl:"Token GitHub (permesso: gist)",gkl:"Chiave API Gemini (opzionale: sostituisce quella inclusa nel file)",ghHelp:"Token: github.com/settings/tokens → Generate new token (classic) → spunta solo «gist». Incollalo una volta su ogni dispositivo: il roster viene salvato in un gist privato e riletto da tutti.",sync:"Salva e sincronizza",noTok:"Inserisci il token GitHub in Impostazioni online.",busy3:"Sincronizzo…",gml:"Modello Gemini (vuoto = gemini-3.5-flash)",tgl:"Prova Gemini",busy2:"Aggiorno meteo e notizie…",bbtn:"Aggiorna meteo e notizie",bat:"Aggiornato alle",bnone:"Nessun volo oggi: niente da aggiornare.",saved:"salvato online",nosave:"non salvato online (solo su questo dispositivo)",busy:"Lettura in corso… (con OCR può richiedere un minuto)",read:"Letto con",anom:"anomalie: verifica gli orari",ocrWarn:"OCR: {n} anomalie. Correggi il testo nel riquadro e premi Applica.",err:"Errore:",aifail:"Lettura AI non riuscita, passo all'OCR:",akey:"Lettura con AI (facoltativa): chiave API Anthropic",akn:"Senza chiave uso l'OCR nel browser (meno preciso). Con la chiave il file viene inviato ad Anthropic per la lettura; la chiave resta solo su questo dispositivo.",ldf:"Carica file (txt, ics, PDF, immagine)"},
+en:{
+ ttl:"Crew Situation · base MXP",today:"Today",tom:"Tomorrow",wake:"Wake-up",rep:"Report",std:"First departure",out:"Check-out",
+ nof:"No flights on the roster today.",notom:"No flights scheduled.",dep:"Departure",arr:"Arrival",
+ al:"Weather alerts",noal:"No alerts found for today's flight times.",news:"Events and news",nonews:"No relevant news in the last 48 hours.",
+ newsErr:"News currently unavailable.",loading:"Loading…",links:"Delays and strikes",linkNote:"No reliable free public delay API exists: check live",
+ risk:"Weather delay risk",low:"low",mid:"medium",high:"high",imp:"Roster",impHelp:"Load the roster PDF or screenshot (or the txt file) here: it is read automatically and, with the GitHub token set in Online settings, saved online for all your devices.",
+ load:"Load file",apply:"Apply",demo:"Demo data",clear:"Clear",paste:"JSON, ICS or lines: FR1234 MXP STN 2026-12-19 06:30 08:05",
+ src:"Free sources: Open-Meteo (weather forecast), Windy (maps), GDELT (news). Indicative data: not a substitute for METAR/TAF/NOTAM and the official briefing.",
+ nxt:"next",done:"done",nowl:"in progress",kt:"kt",vis:"vis",gust:"gusts",wind:"wind",
+ a_gust:"Gusts",a_vis:"Low visibility",a_ts:"Thunderstorms",a_ice:"Freezing precipitation",a_snow:"Snow",a_rain:"Heavy rain",nowx:"Weather unavailable",noap:"Airport not in list",
+ loaded:"Roster loaded",wd:"Day",morning:"morning departure",d_OFF:"OFF",d_A:"Annual Leave",d_HSBY:"Home standby",d_x:"Duty",upc:"Upcoming duties",tzn:"Local times; UTC (Z) in brackets.",fail:"No flights recognised. Start of the received text:",flt:"flights",a_x:"Alert",repn:"45 min before the first departure at",nxd:"Next day",tmL:"Times in local time (LT): each time in the time zone of the airport shown; wake-up, report and check-out in Malpensa time. Tap LT to switch to Zulu.",tmZ:"Times in Zulu (UTC). Tap Z to switch to local time (LT).",future:"future day",blk:"block",beyond:"Forecast not yet available for this date (free sources cover 16 days): reopen the page closer to the flight.",fc:"Day weather forecast",fcn:"Window: report to check-out",newsNow:"News and strikes are searched only for today and tomorrow.",todayb:"Today",nofc:"No flights: nothing to forecast.",rain:"rain",setT:"Online settings",ghl:"GitHub token (scope: gist)",gkl:"Gemini API key (optional: overrides the one built into the file)",ghHelp:"Token: github.com/settings/tokens → Generate new token (classic) → tick only «gist». Paste it once on each device: the roster is saved in a private gist and read back by all of them.",sync:"Save and sync",noTok:"Enter the GitHub token in Online settings.",busy3:"Syncing…",gml:"Gemini model (empty = gemini-3.5-flash)",tgl:"Test Gemini",busy2:"Updating weather and news…",bbtn:"Update weather and news",bat:"Updated at",bnone:"No flights today: nothing to update.",saved:"saved online",nosave:"not saved online (this device only)",busy:"Reading… (OCR may take a minute)",read:"Read with",anom:"anomalies: check the times",ocrWarn:"OCR: {n} anomalies. Fix the text in the box and press Apply.",err:"Error:",aifail:"AI reading failed, falling back to OCR:",akey:"AI reading (optional): Anthropic API key",akn:"Without a key the in-browser OCR is used (less accurate). With a key the file is sent to Anthropic for reading; the key stays on this device only.",ldf:"Load file (txt, ics, PDF, image)"}};
+const WC=[[[0],"☀️","Sereno","Clear"],[[1,2],"🌤️","Poco nuvoloso","Partly cloudy"],[[3],"☁️","Coperto","Overcast"],[[45,48],"🌫️","Nebbia","Fog"],
+ [[51,53,55,56,57],"🌦️","Pioggerella","Drizzle"],[[61,63,65,66,67,80,81,82],"🌧️","Pioggia","Rain"],[[71,73,75,77,85,86],"❄️","Neve","Snow"],[[95,96,99],"⛈️","Temporale","Thunderstorm"]];
+
+const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,"0");
+const hm=d=>pad(d.getHours())+":"+pad(d.getMinutes()),hmz=d=>pad(d.getUTCHours())+":"+pad(d.getUTCMinutes());
+const dec=b=>{let x=new TextDecoder("utf-8").decode(b);if(x.includes("\u0000"))x=new TextDecoder("utf-16le").decode(b);return x};
+const dk=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const add=(d,m)=>new Date(d.getTime()+m*60000);
+let lang="it",flights=[],others=[],brief=null,bstat="",briefBusy=false,sample=null,dbR=null,dbB=null,status="",wxD={},wxL={},news={},newsQ=[],newsBusy=false;
+const t=k=>TX[lang][k]||k;
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- roster parsing ---------- */
+function parseICS(tx){
+  const out=[];tx=tx.replace(/\r?\n[ \t]/g,"");
+  tx.split("BEGIN:VEVENT").slice(1).forEach(b=>{
+    const f=k=>{const m=b.match(new RegExp("^"+k+"[^:\\r\\n]*:(.*)$","m"));return m?m[1].trim():""};
+    const pd=s=>{const m=s.match(/(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?(Z)?/);if(!m)return null;
+      return m[7]?new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])):new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5])};
+    const dep=pd(f("DTSTART")),arr=pd(f("DTEND")),s=[f("SUMMARY"),f("DESCRIPTION"),f("LOCATION")].join(" ");
+    const p=s.match(/\b([A-Z]{3})\s*(?:-|–|>|→|\/|to|\s)\s*([A-Z]{3})\b/),fn=s.match(/\b(FR|RK)\s?(\d{2,4})\b/);
+    if(dep&&arr&&p)out.push({flight:fn?fn[1]+fn[2]:"—",from:p[1],to:p[2],dep,arr});
+  });return out;
+}
+let pbad=0;
+const MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+/* roster Ryanair Connect (testo): date "29 Dec 26, Tue", CHECK-IN, voli "FR8328 MXP 07:15 Z 08:45 Z NAP", CHECK-OUT; orari in UTC */
+function parseRoster(tx){
+  const out=[],re=/(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{2}),?\s*(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/g,ms=[...tx.matchAll(re)];
+  ms.forEach((m,i)=>{
+    let b=tx.slice(m.index+m[0].length,i+1<ms.length?ms[i+1].index:tx.length);
+    const cut=b.search(/Annual Leave/i);if(cut>=0)b=b.slice(0,cut);
+    const fl=b.replace(/\s+/g," ").trim(),Y=2000+ +m[3],M=MON[m[2]],D=+m[1],day=Y+"-"+pad(M+1)+"-"+pad(D);
+    let last=0,off=0;
+    const T=s=>{const q=s.split(":");if(+q[0]>23||+q[1]>59)pbad++;let v=Date.UTC(Y,M,D,+q[0],+q[1])+off*864e5;while(v<last){v+=864e5;off++}last=v;return new Date(v)};
+    const ci=fl.match(/CHECK-IN\s+(\d{1,2}:\d{2})/),co=fl.match(/CHECK-OUT\s+(\d{1,2}:\d{2})/);
+    const cin=ci?T(ci[1]):null,fs=[];
+    for(const x of fl.matchAll(/\b([A-Z]{2}\d{2,4})\s+([A-Z]{3})\s+(\d{1,2}:\d{2})\s*Z?\s+(\d{1,2}:\d{2})\s*Z?\s+([A-Z]{3})\b/g)){
+      const dep=T(x[3]),arr=T(x[4]);fs.push({flight:x[1],from:x[2],to:x[5],dep,arr,day});}
+    const cout=co?T(co[1]):null;
+    pbad+=Math.max(0,(fl.match(/\b(?:FR|RK)[0-9A-Z&]{3,5}\b/g)||[]).length-fs.length);   // voli non letti
+    if(fs.length){fs.forEach(f=>{f.ci=cin;f.co=cout});out.push(...fs)}
+    else if(fl){const ty=fl.split(" ")[0].replace(/\(.*\)/,""),tm=fl.match(/(\d{1,2}:\d{2})\s*Z?\s+(\d{1,2}:\d{2})\s*Z?/),ap=fl.match(/\b([A-Z]{3})\s+\d{1,2}:\d{2}/);
+      out.push({type:ty,day,begin:tm?T(tm[1]):null,end:tm?T(tm[2]):null,from:ap?ap[1]:""})}
+  });
+  return out;
+}
+function parseAny(tx){
+  tx=tx.trim();if(!tx)return[];
+  if(tx.includes("BEGIN:VCALENDAR"))return parseICS(tx);
+  if(/^[\[{]/.test(tx)){try{let j=JSON.parse(tx);if(!Array.isArray(j))j=j.flights||j.roster||[];
+    return j.map(x=>({flight:x.flight||x.flightNo||"—",from:x.from||x.origin,to:x.to||x.destination,dep:new Date(x.dep||x.std),arr:new Date(x.arr||x.sta)})).filter(x=>!isNaN(x.dep)&&!isNaN(x.arr))}catch(e){return[]}}
+  {const r=parseRoster(tx);if(r.length)return r}
+  const out=[];tx.split(/\r?\n/).forEach(l=>{const m=l.match(/([A-Z0-9]{2}\s?\d{2,4})\s+([A-Z]{3})\s*[-→>]*\s*([A-Z]{3})\s+(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})\s+(\d{2}:\d{2})/);
+    if(m)out.push({flight:m[1].replace(/\s/g,""),from:m[2],to:m[3],dep:new Date(m[4]+"T"+m[5]),arr:new Date(m[4]+"T"+m[6])})});return out;
+}
+function setFlights(a,save){
+  flights=a.filter(x=>!x.type).sort((x,y)=>x.dep-y.dep);others=a.filter(x=>x.type);
+  if(save){LS.set("flights",JSON.stringify(a));saveDb()}
+  status=a.length?t("loaded")+": "+flights.length+" "+t("flt"):"";render();
+}
+function demo(){
+  const d=new Date();const at=(o,h,m)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+o,h,m);return x};
+  setFlights([
+   {flight:"FR9001",from:"MXP",to:"STN",dep:at(0,6,40),arr:at(0,8,15)},{flight:"FR9002",from:"STN",to:"MXP",dep:at(0,8,55),arr:at(0,11,35)},
+   {flight:"FR9003",from:"MXP",to:"BCN",dep:at(0,12,35),arr:at(0,14,10)},{flight:"FR9004",from:"BCN",to:"MXP",dep:at(0,14,50),arr:at(0,16,25)},
+   {flight:"FR9005",from:"MXP",to:"DUB",dep:at(1,11,20),arr:at(1,13,40)},{flight:"FR9006",from:"DUB",to:"MXP",dep:at(1,14,20),arr:at(1,17,35)},
+   {flight:"FR9101",from:"MXP",to:"LPA",dep:at(3,11,40),arr:at(3,16,5)},{flight:"FR9102",from:"LPA",to:"MXP",dep:at(3,16,40),arr:at(3,20,50)},
+   {flight:"FR9201",from:"MXP",to:"EDI",dep:at(6,5,50),arr:at(6,8,20)},{flight:"FR9202",from:"EDI",to:"MXP",dep:at(6,9,0),arr:at(6,12,15)}],false);
+}
+
+/* ---------- duty logic ---------- */
+function duty(list){
+  if(!list.length)return null;
+  const f=list[0],l=list[list.length-1],rep=add(f.dep,-45),out=l.co||add(l.arr,30);   // report = decollo del primo settore − 45 min, sempre   // check-out: 30 min dopo l'arrivo dell'ultimo volo
+  const mor=f.dep.getHours()<12;
+  return{f,l,rep,out,wake:mor?add(rep,-90):null,mor};
+}
+const dayFl=d=>flights.filter(x=>(x.day||dk(x.dep))===dk(d)),dayOt=d=>others.find(x=>x.day===dk(d));
+const dkey=o=>o.type==="OFF"?"d_OFF":o.type==="A/L"?"d_A":o.type==="HSBY"?"d_HSBY":"d_x";
+const PLN='<path fill="currentColor" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/>';
+const CLD='<path class="cd" d="M14 36h19a7 7 0 0 0 1-13.9A10 10 0 0 0 15 24a6 6 0 0 0-1 12z"/>';
+const SUN=(x,y,r)=>`<g class="sun" style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="${r}" fill="#f2c41d"/><g stroke="#f2c41d" stroke-width="3" stroke-linecap="round">`+[0,45,90,135,180,225,270,315].map(a=>`<path d="M${x} ${y-r-4}v-4" transform="rotate(${a} ${x} ${y})"/>`).join("")+`</g></g>`;
+const W=b=>`<svg class="wi" viewBox="0 0 48 48" aria-hidden="true">${b}</svg>`;
+const WI={clear:W(SUN(24,24,9)),moon:W('<path d="M30 8a16 16 0 1 0 10 28A13 13 0 0 1 30 8z" fill="#cfd8ea"/>'),partly:W(SUN(17,17,7)+'<g class="cld">'+CLD+'</g>'),cloud:W('<g class="cld">'+CLD+'</g>'),
+ fog:W('<g class="cld">'+CLD+'</g><g class="fogb"><path d="M10 40h28M14 45h20" stroke="var(--cl)" stroke-width="3" stroke-linecap="round"/></g>'),
+ rain:W(CLD+'<g stroke="#4d8dff" stroke-width="3" stroke-linecap="round"><path class="drp" d="M18 39v4"/><path class="drp d2" d="M25 39v4"/><path class="drp d3" d="M32 39v4"/></g>'),
+ snow:W(CLD+'<g fill="#8fb8ff"><circle class="snw" cx="18" cy="41" r="2"/><circle class="snw d2" cx="25" cy="41" r="2"/><circle class="snw d3" cx="32" cy="41" r="2"/></g>'),
+ storm:W(CLD+'<path class="bolt" d="M26 31l-6 10h5l-2 7 9-12h-5l3-5z" fill="#f2c41d"/>')};
+const kindOf=(c,n)=>c===0?(n===0?"moon":"clear"):c<=2?"partly":c===3?"cloud":(c===45||c===48)?"fog":c>=95?"storm":(c>=71&&c<=77)||c===85||c===86?"snow":c>=51?"rain":"cloud";
+const wxIcon=(c,n)=>WI[kindOf(c,n)];
+const sevc=c=>c>=95?6:[71,73,75,77,85,86,56,57,66,67].includes(c)?5:[65,82].includes(c)?4:[61,63,80,81].includes(c)?3:[51,53,55,45,48].includes(c)?2:c===3?1:0;
+const WCN=c=>{const e=WC.find(q=>q[0].includes(c));return e?(lang=="it"?e[2]:e[3]):"—"};
+const DIRS=["N","NE","E","SE","S","SO","O","NO"],DIRE=["N","NE","E","SE","S","SW","W","NW"];
+const dirT=d=>(lang=="it"?DIRS:DIRE)[Math.round(d/45)%8];
+const warr=d=>`<svg class="wa" viewBox="0 0 24 24" style="transform:rotate(${(Math.round(d)+180)%360}deg)" aria-hidden="true"><path d="M12 20V4M6 10l6-6 6 6"/></svg>`;
+const DROP='<svg class="dr" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2s7 7.5 7 12a7 7 0 0 1-14 0c0-4.500 7-12 7-12z"/></svg>';
+const SV=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const SI={wake:SV('<circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M5 3 2 6M19 3l3 3"/>'),rep:SV('<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 13l2 2 4-4"/>'),std:SV(PLN.replace('<path ','<path stroke="none" transform="rotate(45 12 12)" ')),out:SV('<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>')};
+
+/* ---------- orari: LT (ora locale dell'aeroporto) o Zulu ---------- */
+const TZ={};"Europe/London:STN LGW LTN MAN EDI GLA BHX LPL BRS EMA BFS;Europe/Dublin:DUB ORK SNN;Europe/Lisbon:LIS OPO FAO;Atlantic/Canary:TFS ACE LPA FUE;Europe/Athens:ATH SKG CHQ RHO CFU;Europe/Bucharest:OTP;Europe/Sofia:SOF;Europe/Helsinki:HEL;Europe/Riga:RIX;Europe/Vilnius:VNO;Europe/Tallinn:TLL;Asia/Nicosia:PFO LCA;Asia/Amman:AMM;Africa/Casablanca:RAK FEZ TNG".split(";").forEach(g=>{const q=g.split(":");q[1].split(" ").forEach(c=>{TZ[c]=q[0]})});
+let tmode=LS.get("tmode")==="Z"?"Z":"LT",sel=null,scrollSel=false;
+const fzt=d=>pad(d.getUTCHours())+":"+pad(d.getUTCMinutes());
+const flt=(d,ic)=>{try{return new Intl.DateTimeFormat("en-GB",{timeZone:TZ[ic]||"Europe/Rome",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d)}catch(e){return hm(d)}};
+const tfmt=(d,ic,z)=>z?fzt(d)+"Z":flt(d,ic)+" LT";
+const T1=(d,ic)=>tfmt(d,ic,tmode==="Z"),T2=(d,ic)=>tfmt(d,ic,tmode!=="Z");
+const dayFlK=k=>flights.filter(x=>(x.day||dk(x.dep))===k),dayOtK=k=>others.find(x=>x.day===k);
+const kdate=k=>new Date(k+"T12:00:00");
+
+function otherHtml(o){
+  if(!o)return`<div class="em">${WI.clear}${t("nof")}</div>`;
+  const k=dkey(o),ic=o.from||"MXP",ico=k=="d_HSBY"?`<svg class="big" viewBox="0 0 24 24" style="color:var(--ac)">${PLN}</svg>`:WI.clear;
+  return`<div class="em">${ico}<b style="font-size:24px;color:var(--tx)">${t(k)}${k=="d_x"?" "+esc(o.type):""}</b>`+(o.begin?`<br><span class="n" style="font-size:20px">${T1(o.begin,ic)} – ${T1(o.end,ic)}</span> <span class="mu n">(${T2(o.begin,ic)} – ${T2(o.end,ic)})${o.from?" · "+o.from:""}</span>`:"")+`</div>`;
+}
+
+/* ---------- meteo: Open-Meteo (gratuito, fino a 16 giorni) ---------- */
+function loadWx(ic){
+  if(!AP[ic]||wxL[ic])return;wxL[ic]=1;const q=AP[ic];
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${q[0]}&longitude=${q[1]}&hourly=temperature_2m,weather_code,is_day,precipitation,precipitation_probability,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility&wind_speed_unit=kn&timezone=GMT&forecast_days=16`)
+   .then(r=>r.json()).then(d=>{if(!d.hourly)throw new Error("no data");const h=d.hourly;h.ix={};h.time.forEach((x,i)=>{h.ix[x]=i});wxD[ic]=h;render()}).catch(()=>{wxD[ic]=null;render()});
+}
+function hourAt(ic,date){
+  const h=wxD[ic];if(!h)return null;const i=h.ix[add(date,30).toISOString().slice(0,13)+":00"];if(i==null)return null;
+  return{T:h.temperature_2m[i],c:h.weather_code[i],n:h.is_day[i],p:h.precipitation[i],pp:h.precipitation_probability[i],w:h.wind_speed_10m[i],d:h.wind_direction_10m[i],g:h.wind_gusts_10m[i],v:h.visibility[i]};
+}
+const wxAt=hourAt;
+function winStats(ic,a,b){
+  const h=wxD[ic];if(!h)return null;let n=0,tn=99,tx=-99,g=0,pr=0,vm=1e9,wc=0,ws=-1,ts=[];
+  for(let m=Math.floor(add(a,-60).getTime()/36e5)*36e5;m<=b.getTime()+36e5;m+=36e5){
+    const i=h.ix[new Date(m).toISOString().slice(0,13)+":00"];if(i==null)continue;n++;
+    const T=h.temperature_2m[i],c=h.weather_code[i];ts.push(T);tn=Math.min(tn,T);tx=Math.max(tx,T);g=Math.max(g,h.wind_gusts_10m[i]||0);pr+=h.precipitation[i]||0;
+    if(h.visibility[i]!=null)vm=Math.min(vm,h.visibility[i]);if(sevc(c)>ws){ws=sevc(c);wc=c}}
+  return n?{tn,tx,g,pr,vm,wc,ts,n:h.is_day[h.ix[new Date(a).toISOString().slice(0,13)+":00"]]}:null;
+}
+function alerts(x){
+  if(!x)return[];const a=[];
+  if(x.g>=35)a.push({l:"dg",k:"a_gust",v:Math.round(x.g)+" kt"});else if(x.g>=25)a.push({l:"wn",k:"a_gust",v:Math.round(x.g)+" kt"});
+  if(x.v!=null){if(x.v<1500)a.push({l:"dg",k:"a_vis",v:(x.v/1000).toFixed(1)+" km"});else if(x.v<5000)a.push({l:"wn",k:"a_vis",v:(x.v/1000).toFixed(1)+" km"})}
+  if([95,96,99].includes(x.c))a.push({l:"dg",k:"a_ts",v:""});
+  if([56,57,66,67].includes(x.c))a.push({l:"dg",k:"a_ice",v:""});
+  if([71,73,75,77,85,86].includes(x.c))a.push({l:"wn",k:"a_snow",v:""});
+  if([65,82].includes(x.c))a.push({l:"wn",k:"a_rain",v:""});
+  return a;
+}
+function chip(ic,date,lab){
+  const head=`<b>${lab} ${ic}</b> <span class="n">${T1(date,ic)}</span>`;
+  if(!AP[ic])return`<div class="chip"><div class="cb">${head}<br>${t("noap")}</div></div>`;
+  loadWx(ic);const x=hourAt(ic,date);
+  if(!x)return`<div class="chip"><div class="cb">${head} · ${AP[ic][2]}<br>${wxD[ic]===undefined?t("loading"):wxD[ic]===null?t("nowx"):t("beyond")}</div></div>`;
+  const al=alerts(x),lv=al.some(a=>a.l=="dg")?"dg":al.length?"wn":"ok";
+  return`<div class="chip ${lv}">${wxIcon(x.c,x.n)}<div class="cb">${head}<span class="mu"> · ${AP[ic][2]}</span><br>${WCN(x.c)} · <b class="n">${Math.round(x.T)}°C</b><br><span class="n">${warr(x.d)} ${dirT(x.d)} ${Math.round(x.w)} ${t("kt")} (${t("gust")} ${Math.round(x.g)}) · ${t("vis")} ${x.v!=null?(x.v>=10000?"≥10":(x.v/1000).toFixed(1)):"—"} km · ${DROP} ${x.p!=null?x.p:0} mm${x.pp!=null?" "+x.pp+"%":""}</span></div></div>`;
+}
+const spark=a=>{if(a.length<2)return"";const mn=Math.min(...a),mx=Math.max(...a),r=mx-mn||1;return`<svg class="sp" viewBox="0 0 90 26" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="var(--ac)" stroke-width="2" points="${a.map((v,i)=>(i/(a.length-1)*88+1).toFixed(1)+","+(24-(v-mn)/r*22).toFixed(1)).join(" ")}"/></svg>`};
+
+function loadNews(city){
+  if(news[city]!==undefined||newsQ.includes(city))return;newsQ.push(city);pump();
+}
+function pump(){
+  if(newsBusy||!newsQ.length)return;newsBusy=true;const c=newsQ.shift();
+  const q=encodeURIComponent(`"${c}" (airport OR aeroporto) (strike OR sciopero OR delay OR ritardi OR closure OR chiusura OR disruption)`);
+  fetch(`https://api.gdeltproject.org/api/v2/doc/doc?query=${q}&mode=artlist&format=json&maxrecords=4&timespan=2d&sort=datedesc`)
+   .then(r=>r.json()).then(j=>{news[c]=(j.articles||[]).slice(0,3)}).catch(()=>{news[c]=null})
+   .finally(()=>{render();setTimeout(()=>{newsBusy=false;pump()},5500)});
+}
+
+/* ---------- lettura di PDF / immagini (screenshot): AI se c'è la chiave, altrimenti OCR nel browser ---------- */
+function bad(x){status=t("fail")+" «"+x.trim().replace(/\s+/g," ").slice(0,160)+"»";render()}
+function chain(a){let n=0;const by={};a.filter(x=>!x.type).forEach(f=>(by[f.day]=by[f.day]||[]).push(f));
+  Object.values(by).forEach(l=>{l.sort((x,y)=>x.dep-y.dep);l.forEach((f,i)=>{if(f.arr<=f.dep||f.arr-f.dep>16*36e5)n++;if(i&&(l[i-1].to!==f.from||f.dep<l[i-1].arr))n++})});return n}
+const LJ=u=>new Promise((ok,ko)=>{if(document.querySelector('script[src="'+u+'"]'))return ok();const e=document.createElement("script");e.src=u;e.onload=ok;e.onerror=()=>ko(new Error("Rete/CDN: "+u));document.head.appendChild(e)});
+const AIP="This is a Ryanair Connect crew roster (image or scanned PDF). Transcribe it as plain text, one line per row, with no markdown and no commentary. Format: for each date row `DD Mon YY, Ddd` followed by its content on the same line, e.g. `29 Dec 26, Tue CHECK-IN 06:30 Z`; then one line per flight `FR8328 MXP 07:15 Z 08:45 Z NAP` (flight, departure airport, begin, end, arrival airport); then `CHECK-OUT 16:40 Z`. Non-flight duties: `27 Dec 26, Sun HSBY MXP 03:00 Z 15:00 Z`, `28 Dec 26, Mon OFF`, `18 Dec 26, Fri A/L(Z)`. Copy every time exactly as printed (they are UTC). Include every date row; skip the annual leave table and the side notes.";
+async function pdfCanvases(f,sc){
+  const B="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";await LJ(B+"pdf.min.js");await LJ(B+"pdf.worker.min.js");   // worker caricato come script: nessuna richiesta di rete extra
+  pdfjsLib.GlobalWorkerOptions.workerSrc=B+"pdf.worker.min.js";
+  const d=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,cv=[];
+  await seq(Array.from({length:Math.min(d.numPages,4)},(_,i)=>i+1),async i=>{const pg=await d.getPage(i),vp=pg.getViewport({scale:sc||3}),c=document.createElement("canvas");
+    c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+    if(vp.width<vp.height){const k=document.createElement("canvas");k.width=Math.round(vp.width*.66);k.height=vp.height;k.getContext("2d").drawImage(c,0,0);cv.push(k)}else cv.push(c)});   // pagina verticale: scarto la colonna delle note a destra
+  return cv;
+}
+const GEN="https://generativelanguage.googleapis.com/v1beta/models";
+async function geminiCall(m,key,parts){
+  const r=await fetch(GEN+"/"+m+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{parts}]})});   // nessuna temperature/thinking: la serie 3 usa i valori predefiniti
+  return{r,j:await r.json().catch(()=>({}))};
+}
+async function geminiModels(key){
+  const r=await fetch(GEN+"?pageSize=200",{headers:{"x-goog-api-key":key}});if(!r.ok)return[];const j=await r.json();
+  return(j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes("generateContent")&&/^models\/gemini-[\d.]+-flash$/.test(x.name)).map(x=>x.name.slice(7)).sort((x,y)=>parseFloat(y.split("-")[1])-parseFloat(x.split("-")[1]));
+}
+async function geminiRun(parts){
+  const key=cfg.gk,tried=[cfg.gm];let err=new Error("Gemini"),listed=false;
+  const step=async i=>{
+    if(i>=tried.length||i>=4)throw err;
+    const m=tried[i],{r,j}=await geminiCall(m,key,parts);
+    if(r.ok){const c=(j.candidates||[])[0],tx=c&&c.content&&(c.content.parts||[]).filter(q=>!q.thought).map(q=>q.text||"").join("\n");
+      if(tx&&tx.trim())return tx;throw new Error(m+": risposta vuota"+(j.promptFeedback&&j.promptFeedback.blockReason?" ("+j.promptFeedback.blockReason+")":""))}
+    err=new Error(m+" · HTTP "+r.status+": "+((j.error&&j.error.message)||""));
+    if(r.status!==404)throw err;
+    if(!listed){listed=true;(await geminiModels(key)).forEach(x=>{if(!tried.includes(x))tried.push(x)})}
+    return step(i+1);
+  };
+  return step(0);
+}
+async function geminiRead(f){
+  if(!cfg.gk)throw new Error("no key");
+  const pdf=/pdf/.test(f.type)||/\.pdf$/i.test(f.name);
+  const b64=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(",")[1]);r.onerror=ko;r.readAsDataURL(f)});
+  try{return await geminiRun([{inline_data:{mime_type:pdf?"application/pdf":(f.type||"image/png"),data:b64}},{text:AIP}])}
+  catch(e){if(!pdf)throw e;   // PDF rifiutato: riprovo con le pagine trasformate in immagini
+    const cv=await pdfCanvases(f,2.2);
+    return await geminiRun([...cv.map(c=>({inline_data:{mime_type:"image/jpeg",data:c.toDataURL("image/jpeg",.9).split(",")[1]}})),{text:AIP}])}
+}
+async function testGem(){
+  const key=cfg.gk;if(!key){status=t("err")+" no key";render();return}
+  status=t("busy3");render();
+  try{const{r,j}=await geminiCall(cfg.gm,key,[{text:"Rispondi solo: OK"}]);
+    status=r.ok?"Gemini OK · "+cfg.gm:t("err")+" HTTP "+r.status+": "+((j.error&&j.error.message)||"")+(r.status===404?" · modelli disponibili: "+(await geminiModels(key)).slice(0,5).join(", "):"")}
+  catch(e){status=t("err")+" "+e.message}
+  render();
+}
+async function ocrRead(f){
+  let step="Tesseract";
+  try{
+    await LJ("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");step="PDF";
+    const cv=/pdf/.test(f.type)||/\.pdf$/i.test(f.name)?await pdfCanvases(f,2.6):[f];step="OCR";let last=-9;
+    const w=await Tesseract.createWorker("eng",1,{logger:m=>{if(m.status==="recognizing text"){const p=Math.round(m.progress*100);if(p-last>=5){last=p;status=t("busy")+" "+p+"%";render()}}}});
+    await w.setParameters({tessedit_pageseg_mode:"6"});
+    let o="";await seq(cv,async c=>{o+=(await w.recognize(c)).data.text+"\n";last=-9});
+    await w.terminate();return o;
+  }catch(e){throw new Error("OCR ("+step+"): "+(e&&(e.message||e.code||e)))}
+}
+function normOCR(x){
+  const F=z=>z.replace(/O/g,"0").replace(/[Il|]/g,"1").replace(/S/g,"5").replace(/[B&]/g,"8"),dg=z=>(z.match(/\d/g)||[]).length;
+  return x.replace(/(^|[^A-Za-z0-9])([A-Z]{2})([0-9OIlS&B]{3,4})(?![A-Za-z0-9])/g,(m,p,a,b)=>dg(b)>=2&&/^(FR|RK)$/.test(a)?p+a+F(b):m)
+   .replace(/(^|[^A-Za-z0-9])([0-9OIlSB&]{2})[:.;]?([0-9OIlSB&]{2})\s?[Zz2%7]?(?![A-Za-z0-9:])/g,(m,p,h,mi)=>{const H=F(h),M=F(mi);return dg(h+mi)>=2&&/^\d\d$/.test(H)&&/^\d\d$/.test(M)?p+H+":"+M+" Z":m})
+   .replace(/\bHSB\b/g,"HSBY");
+}
+async function readVisual(f){
+  let x="",how="",ge="";status=t("busy");render();
+  try{
+    if(cfg.gk){try{x=await geminiRead(f);how="Gemini"}catch(e){ge=e&&(e.message||e.code)||"";status=t("aifail")+" "+ge;render();x=await ocrRead(f);how="OCR"}}
+    else{x=await ocrRead(f);how="OCR"}
+    if(how=="OCR")x=normOCR(x);
+    $("#ta").value=x;pbad=0;const a=parseAny(x),n=pbad+chain(a);
+    if(a.length&&(how=="Gemini"||n==0)){setFlights(a,true);status=t("read")+" "+how+": "+flights.length+" "+t("flt")+(n?" ⚠ "+n+" "+t("anom"):"")}
+    else if(a.length)status=t("ocrWarn").replace("{n}",n);
+    else status=t("fail")+" «"+x.trim().replace(/\s+/g," ").slice(0,160)+"»";
+  }catch(e){status=t("err")+" "+(e&&(e.message||e.code)||"")+(ge?" · Gemini: "+ge:"")}
+  render();
+}
+
+/* ---------- impostazioni e salvataggio online su gist privato GitHub ---------- */
+const GEMINI_DEFAULT="AQ.Ab8RN6I2D7xJb45wzaOIx7tU0Jb0yaiFlgBCIb0HJgrcjasYmw";   // inclusa su richiesta: se l'HTML è su un sito pubblico svuota questa costante e incolla la chiave in Impostazioni
+const cl=v=>String(v||"").replace(/[^\x21-\x7E]/g,"");   // toglie spazi e caratteri invisibili/speciali incollati per errore
+const seq=(a,f)=>a.reduce((p,x,i)=>p.then(()=>f(x,i)),Promise.resolve());   // al posto di for/while con await (l'anteprima di alcuni editor online blocca i cicli > 400 ms)
+const cfg={get gk(){return GEMINI_DEFAULT},get gh(){return cl(LS.get("ghtok"))},get gid(){return cl(LS.get("gistid"))},get gm(){return "gemini-3.5-flash"}};
+const clean=o=>JSON.parse(JSON.stringify(o)),DESC="crew-situation-roster";
+const GH=(u,o={})=>fetch("https://api.github.com"+u,{...o,headers:{"Authorization":"Bearer "+cfg.gh,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(o.body?{"Content-Type":"application/json"}:{})}});
+async function gistFind(){
+  if(cfg.gid)return cfg.gid;
+  let found=null,stop=false;
+  await seq([1,2,3,4,5],async pg=>{if(found||stop)return;
+    const r=await GH("/gists?per_page=100&page="+pg);if(!r.ok)throw new Error("GitHub "+r.status+(r.status==401?" (token non valido)":""));
+    const l=await r.json(),g=l.find(x=>x.description===DESC);if(g){found=g.id;LS.set("gistid",g.id)}else if(l.length<100)stop=true});
+  return found;
+}
+async function gistLoad(){
+  const id=await gistFind();if(!id)return null;
+  const r=await GH("/gists/"+id);if(!r.ok){if(r.status==404)LS.set("gistid","");throw new Error("GitHub "+r.status)}
+  const g=await r.json(),f=g.files&&g.files["roster.json"];if(!f)return null;
+  return JSON.parse(f.truncated?await (await fetch(f.raw_url)).text():f.content);
+}
+async function saveDb(){
+  if(!cfg.gh)return;
+  try{
+    const at=Date.now(),files={"roster.json":{content:JSON.stringify({items:[...flights,...others],at})}};let id=await gistFind();
+    let r=id?await GH("/gists/"+id,{method:"PATCH",body:JSON.stringify({files})}):null;
+    if(r&&r.status==404){LS.set("gistid","");id=null;r=null}
+    if(!r)r=await GH("/gists",{method:"POST",body:JSON.stringify({description:DESC,public:false,files})});
+    if(!r.ok)throw new Error("GitHub "+r.status+(r.status==401?" (token non valido)":""));
+    if(!id)LS.set("gistid",(await r.json()).id);
+    LS.set("fat",String(at));status+=" · "+t("saved");
+  }catch(e){status+=" · "+t("nosave")+" ("+e.message+")"}
+  render();
+}
+async function syncNow(){
+  if(!cfg.gh){status=t("noTok");render();return}
+  status=t("busy3");render();
+  try{const d=await gistLoad(),fa=+LS.get("fat")||0;
+    if(d&&d.items&&d.items.length&&(d.at>fa||!flights.length)){setFlights(rev(clean(d.items)),false);LS.set("fat",String(d.at));status=t("loaded")+": "+flights.length+" "+t("flt")+" · "+t("saved")}
+    else if(flights.length){await saveDb();return}
+    else status=t("saved")}
+  catch(e){status=t("err")+" "+e.message}
+  render();
+}
+
+/* ---------- render ---------- */
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function render(){
+  const now=new Date(),L=lang=="it"?"it-IT":"en-GB",tk=dk(now),days=[...new Set([...flights.map(x=>x.day||dk(x.dep)),...others.map(x=>x.day),tk])].sort();
+  const k=sel&&days.includes(sel)?sel:tk,isT=k===tk,D=kdate(k),td=dayFlK(k),du=duty(td),sc0=document.querySelector("#strip .ds"),sl=sc0?sc0.scrollLeft:0;
+  document.documentElement.lang=lang;$("#ttl").textContent=t("ttl");
+  $("#dt").textContent=now.toLocaleDateString(L,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  $("#bl").textContent=lang=="it"?"EN":"IT";$("#bt").textContent=document.documentElement.dataset.theme=="dark"?"☀":"☾";$("#bz").textContent=tmode==="Z"?"Z":"LT";$("#bz").title=t(tmode==="Z"?"tmZ":"tmL");
+  $("#bt").setAttribute("aria-label","theme");$("#ft").textContent=t("src")+" "+t(tmode==="Z"?"tmZ":"tmL");
+
+  /* striscia dei giorni del roster */
+  const lst=days.filter(x=>x>=dk(add(now,-2*1440))),chipOf=x=>{const f=dayFlK(x),o=dayOtK(x),d=kdate(x);
+    const lab=f.length?`<svg viewBox="0 0 24 24" aria-hidden="true">${PLN}</svg>${f.length}`:o?(o.type==="A/L"?"A/L":o.type==="OFF"?"OFF":o.type==="HSBY"?"SBY":esc(o.type)):"—";
+    return`<button class="dc${x===k?" on":""}${x===tk?" td":""}" data-day="${x}"><span>${d.toLocaleDateString(L,{weekday:"short"})}</span><b class="n">${d.getDate()}</b><i>${lab}</i>${f.length?`<em>R ${tmode==="Z"?fzt(duty(f).rep):flt(duty(f).rep,f[0].from)}</em>`:""}</button>`};
+  $("#strip").innerHTML=`<div class="sbar"><button class="btn" id="pd" aria-label="‹">‹</button><div class="ds">${lst.map(chipOf).join("")}</div><button class="btn" id="nd" aria-label="›">›</button><button class="btn" id="tdb">${t("todayb")}</button></div>`;
+  const sc1=document.querySelector("#strip .ds");if(sc1)sc1.scrollLeft=sl;
+
+  /* giorno selezionato */
+  let h=`<h2>${isT?t("today"):D.toLocaleDateString(L,{weekday:"long",day:"numeric",month:"long"})+` <span class="tag">${t("future")}</span>`}</h2>`;
+  if(!du)h+=otherHtml(dayOtK(k));
+  else{
+    const st=(c,l,ic,pri,alt,o)=>`<div class="st ${c}${o?" off":""}"><span>${SI[ic]}${l}</span><b class="n">${pri}</b><small class="n">${alt}</small></div>`,wk=du.wake;
+    h+=`<div class="rb">${SI.rep}<span>${t("rep")}</span><b class="n">${T1(du.rep,du.f.from)}</b><span class="mu n">(${T2(du.rep,du.f.from)})</span><span class="mu">· ${t("repn")} ${T1(du.f.dep,du.f.from)}</span>`+(wk?`<span class="mu">·</span>${SI.wake}<span>${t("wake")}</span><b class="n">${T1(wk,"MXP")}</b>`:"")+`</div>`;
+    h+=`<div class="steps">${st("",t("wake"),"wake",wk?T1(wk,"MXP"):"—",wk?T2(wk,"MXP"):"",!wk)}${st("rep",t("rep"),"rep",T1(du.rep,du.f.from),T2(du.rep,du.f.from))}${st("",t("std"),"std",T1(du.f.dep,du.f.from),T2(du.f.dep,du.f.from))}${st("",t("out"),"out",T1(du.out,du.l.to),T2(du.out,du.l.to))}</div>`;
+    const s0=add(du.wake||du.rep,-20).getTime(),e0=add(du.out,20).getTime(),p=d=>((d.getTime()-s0)/(e0-s0)*100).toFixed(2);
+    h+=`<div class="tl" role="img" aria-label="timeline">`;
+    if(du.wake)h+=`<div class="mk w" style="left:${p(du.wake)}%"></div>`;
+    h+=`<div class="mk" style="left:${p(du.rep)}%"></div><div class="mk" style="left:${p(du.out)}%"></div>`;
+    td.forEach(f=>{h+=`<div class="blk" style="left:${p(f.dep)}%;width:${(p(f.arr)-p(f.dep)).toFixed(2)}%">${f.from}→${f.to}</div>`});
+    if(isT&&now.getTime()>s0&&now.getTime()<e0)h+=`<div class="now" style="left:${p(now)}%"></div><div class="nowp" style="left:${p(now)}%"><svg viewBox="0 0 24 24">${PLN}</svg></div>`;
+    h+=`</div><div class="ax n"><span>${T1(new Date(s0),"MXP")}</span><span>${T1(new Date(e0),du.l.to)}</span></div>`;
+    const nx=isT?td.find(f=>f.dep>now):null;let risk=0;
+    h+=`<div style="margin-top:8px">`+td.map(f=>{
+      const c=f===nx?"next":isT&&f.arr<now?"past":"",tg=f===nx?`<span class="tag s">${t("nxt")}</span>`:isT&&f.arr<now?`<span class="tag">${t("done")}</span>`:isT&&f.dep<now?`<span class="tag s">${t("nowl")}</span>`:"",bm=Math.round((f.arr-f.dep)/6e4);
+      [[f.from,f.dep],[f.to,f.arr]].forEach(([ic,d])=>alerts(wxAt(ic,d)).forEach(a=>risk=Math.max(risk,a.l=="dg"?2:1)));
+      return`<div class="fl ${c}"><div class="fh"><span class="fn">${esc(f.flight)}</span><span class="rt">${f.from}<i>→</i>${f.to}</span><span class="tm n">${T1(f.dep,f.from)} → ${T1(f.arr,f.to)}</span><span class="mu n">(${T2(f.dep,f.from)} → ${T2(f.arr,f.to)})</span><span class="tag">${t("blk")} ${Math.floor(bm/60)}h${pad(bm%60)}</span>${tg}</div>
+      <div class="wx">${chip(f.from,f.dep,t("dep"))}${chip(f.to,f.arr,t("arr"))}</div></div>`}).join("")+`</div>`;
+    h+=`<p class="mu">${t("risk")}: <b>${[t("low"),t("mid"),t("high")][risk]}</b></p><div class="rk"><i style="width:${[12,55,100][risk]}%;background:var(--${["ok","wn","dg"][risk]})"></i></div>`;
+  }
+  $("#today").innerHTML=h;
+
+  /* previsioni del giorno per aeroporto (finestra report → check-out) */
+  let fh=`<h2>${t("fc")}</h2>`;
+  if(!du)fh+=`<div class="mu">${t("nofc")}</div>`;
+  else{
+    fh+=`<div class="mu">${t("fcn")} · ${T1(du.rep,du.f.from)} → ${T1(du.out,du.l.to)}</div>`;
+    [...new Set(td.flatMap(f=>[f.from,f.to]))].forEach(ic=>{
+      if(!AP[ic]){fh+=`<div class="fr"><div><b>${ic}</b> · ${t("noap")}</div></div>`;return}
+      loadWx(ic);const w=winStats(ic,du.rep,du.out),q=AP[ic];
+      fh+=`<div class="fr">${w?wxIcon(w.wc,w.n):""}<div><b>${ic}</b> <span class="mu">${q[2]}</span><br>`+(w?`<span class="n">${Math.round(w.tn)}–${Math.round(w.tx)}°C · ${t("gust")} ${Math.round(w.g)} ${t("kt")} · ${DROP} ${w.pr.toFixed(1)} mm · ${t("vis")} ${w.vm>=10000?"≥10":(w.vm/1000).toFixed(1)} km</span> · <a href="https://www.windy.com/${q[0]}/${q[1]}?${q[0]},${q[1]},9" target="_blank" rel="noopener">Windy</a>`:`<span class="mu">${wxD[ic]===undefined?t("loading"):wxD[ic]===null?t("nowx"):t("beyond")}</span>`)+`</div>${w?spark(w.ts):""}</div>`});
+  }
+  $("#fcst").innerHTML=fh;
+
+  /* giorno seguente */
+  const nk=dk(add(D,1440)),tm=duty(dayFlK(nk));
+  $("#tomorrow").innerHTML=`<h2>${isT?t("tom"):t("nxd")} <span class="mu">${kdate(nk).toLocaleDateString(L,{weekday:"short",day:"numeric",month:"short"})}</span></h2>`+(!tm?(()=>{const o=dayOtK(nk);return o?otherHtml(o):`<div class="mu">${t("notom")}</div>`})():
+   `<div class="row"><span>${SI.wake}${t("wake")}</span><b class="n">${tm.wake?T1(tm.wake,"MXP"):"—"}</b></div><div class="row"><span>${SI.rep}${t("rep")} <span class="mu">(−45')</span></span><b class="n">${T1(tm.rep,tm.f.from)}</b></div><div class="row"><span>${t("out")}</span><b class="n">${T1(tm.out,tm.l.to)}</b></div>`+
+   dayFlK(nk).map(f=>`<div class="row mu"><span>${esc(f.flight)} ${f.from}→${f.to}</span><span class="n">${T1(f.dep,f.from)}→${T1(f.arr,f.to)}</span></div>`).join(""));
+  $("#tomorrow").dataset.day=nk;
+
+  /* prossimi servizi (cliccabili) */
+  let u=`<h2>${t("upc")}</h2>`,cn=0;
+  days.filter(x=>x>nk).forEach(x=>{if(cn>=8)return;const fl=dayFlK(x),o=dayOtK(x),d=kdate(x),w=d.toLocaleDateString(L,{weekday:"short",day:"numeric",month:"short"});let r="";
+    if(fl.length){const y=duty(fl);r=`<b>${[fl[0].from,...fl.map(f=>f.to)].join("-")}</b> · ${t("rep")} <span class="n">${T1(y.rep,fl[0].from)}</span>`}
+    else if(o&&o.type!=="OFF"&&o.type!=="A/L")r=`<span class="mu">${t(dkey(o))}${o.begin?" "+T1(o.begin,o.from||"MXP")+"–"+T1(o.end,o.from||"MXP"):""}</span>`;
+    if(r){cn++;u+=`<div class="row" data-day="${x}"><span>${w}</span><span>${r}</span></div>`}});
+  $("#upc").innerHTML=cn?u:"";
+
+  /* allerte */
+  let al="";const seen=new Set();
+  td.forEach(f=>[[f.from,f.dep],[f.to,f.arr]].forEach(([ic,d])=>alerts(wxAt(ic,d)).forEach(a=>{
+    const kk=ic+a.k+fzt(d);if(seen.has(kk))return;seen.add(kk);al+=`<div class="al ${a.l}"><b>${ic}</b> <span class="n">${T1(d,ic)}</span> · ${t(a.k)} ${a.v}</div>`})));
+  $("#alerts").innerHTML=`<h2>${t("al")}</h2>`+(al||`<div class="al">${t("noal")}</div>`);
+
+  /* notizie (solo oggi e domani) */
+  const aps=[...new Set(td.flatMap(f=>[f.from,f.to]))].filter(x=>AP[x]),near=Math.abs(D-kdate(tk))<=1.1*864e5;
+  const cities=near?[...new Set(aps.map(x=>AP[x][2]))].slice(0,4):[];cities.forEach(loadNews);
+  let nh=`<h2>${t("news")}</h2>`,any=false;
+  if(!near)nh+=`<div class="mu">${t("newsNow")}</div>`;
+  cities.forEach(c=>{const a=news[c];
+    if(a===undefined)nh+=`<div class="mu">${c}: ${t("loading")}</div>`;
+    else if(a===null)nh+=`<div class="mu">${c}: ${t("newsErr")}</div>`;
+    else a.forEach(x=>{any=true;nh+=`<div class="nw"><b>${c}</b> · <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></div>`})});
+  if(near&&(!cities.length||(!any&&cities.every(c=>news[c]!==undefined&&news[c]!==null))))nh+=`<div class="mu">${t("nonews")}</div>`;
+  nh+=`<h2 style="margin-top:14px">${t("links")}</h2><div class="mu">${t("linkNote")}:</div><div class="lk">`+
+   (aps.length?aps:["MXP"]).map(x=>`<a href="https://www.flightradar24.com/data/airports/${x.toLowerCase()}/arrivals" target="_blank" rel="noopener">${x}</a>`).join("")+
+   `<a href="https://scioperi.mit.gov.it/" target="_blank" rel="noopener">Scioperi MIT</a></div>`;
+  $("#news").innerHTML=nh;
+
+  if(!$("#imp").dataset.ok){
+    $("#imp").dataset.ok=1;
+    $("#imp").innerHTML=`<h2>${t("imp")}</h2><div class="mu" id="ih"></div><textarea id="ta" spellcheck="false"></textarea>
+    <div class="ctl"><button class="btn" id="ap"></button><label class="btn" for="fi" id="fl"></label><input type="file" id="fi" accept=".json,.ics,.txt,.pdf,image/*" hidden><button class="btn" id="dm"></button><button class="btn" id="cl"></button></div><p class="mu" id="stt"></p><details><summary class="mu" id="sts"></summary><p class="mu" id="sth"></p><input class="tx" id="gh" type="password" autocomplete="off" spellcheck="false"><div class="ctl"><button class="btn" id="sy"></button><button class="btn" id="tg"></button></div></details>`;
+    $("#ap").onclick=()=>{const x=$("#ta").value;pbad=0;const a=parseAny(x);if(a.length){const n=pbad+chain(a);setFlights(a,true);if(n)status+=" ⚠ "+n+" "+t("anom");render()}else bad(x)};
+    $("#fi").onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value="";if(/pdf|image/.test(f.type)||/\.(pdf|png|jpe?g|webp)$/i.test(f.name))readVisual(f);else f.arrayBuffer().then(b=>{const x=dec(b),a=parseAny(x);if(a.length)setFlights(a,true);else bad(x)})};
+    $("#gh").value=LS.get("ghtok")||"";$("#tg").onclick=testGem;
+    $("#sy").onclick=()=>{LS.set("ghtok",cl($("#gh").value));LS.set("gistid","");syncNow()};
+    $("#dm").onclick=demo;$("#cl").onclick=()=>{LS.set("flights","[]");setFlights([],true)};
+  }
+  $("#ih").textContent=t("impHelp");$("#ta").placeholder=t("paste");$("#ap").textContent=t("apply");$("#fl").textContent=t("ldf");$("#sts").textContent=t("setT");$("#sth").textContent=t("ghHelp");$("#gh").placeholder=t("ghl");$("#sy").textContent=t("sync");$("#tg").textContent=t("tgl");$("#dm").textContent=t("demo");$("#cl").textContent=t("clear");$("#stt").textContent=status;
+  if(scrollSel){scrollSel=false;const el=document.querySelector(".dc.on");if(el&&el.scrollIntoView)el.scrollIntoView({inline:"center",block:"nearest"})}
+}
+document.addEventListener("click",e=>{
+  const c=e.target.closest?e.target.closest("[data-day],#pd,#nd,#tdb,#bz"):null;if(!c)return;
+  const now=new Date(),tk=dk(now),days=[...new Set([...flights.map(x=>x.day||dk(x.dep)),...others.map(x=>x.day),tk])].sort(),cur=sel&&days.includes(sel)?sel:tk,i=days.indexOf(cur);
+  if(c.id==="bz"){tmode=tmode==="Z"?"LT":"Z";LS.set("tmode",tmode);render();return}
+  if(c.id==="pd")sel=days[Math.max(0,i-1)];else if(c.id==="nd")sel=days[Math.min(days.length-1,i+1)];else if(c.id==="tdb")sel=tk;else sel=c.dataset.day;
+  scrollSel=true;render();
+});
+
+/* ---------- init ---------- */
+function setTheme(x){document.documentElement.dataset.theme=x;LS.set("theme",x)}
+$("#bt").onclick=()=>{setTheme(document.documentElement.dataset.theme=="dark"?"light":"dark");render()};
+$("#bl").onclick=()=>{lang=lang=="it"?"en":"it";LS.set("lang",lang);render()};
+lang=LS.get("lang")||(navigator.language||"it").slice(0,2)=="en"&&"en"||"it";
+setTheme(LS.get("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+const tick=()=>{const n=new Date();$("#clk").innerHTML=`${flt(n,"MXP")}<small>LT</small>${fzt(n)}<small>Z</small>`};setInterval(tick,1000);tick();
+setInterval(()=>{wxL={};render()},900000);   // aggiorna meteo ogni 15 min
+setInterval(render,60000);
+
+const rev=a=>a.map(f=>{["dep","arr","ci","co","begin","end"].forEach(k=>{if(f[k])f[k]=new Date(f[k])});return f});
+(async()=>{
+  let a=[];const sv=LS.get("flights");if(sv)try{a=rev(JSON.parse(sv))}catch(e){}
+  setFlights(a,false);render();
+  if(cfg.gh)await syncNow();
+})();
+render();
+</script>
+</body>
+</html>
